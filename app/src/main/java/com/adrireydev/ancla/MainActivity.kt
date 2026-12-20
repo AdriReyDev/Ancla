@@ -15,6 +15,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,11 +56,13 @@ class MainActivity : ComponentActivity() {
  *
  * Solo dibuja (es el "monitor"): los datos y la lógica viven en [CapturaViewModel].
  * viewModel() devuelve siempre el mismo ViewModel aunque se gire el móvil,
- * por eso la lista no se pierde al rotar.
+ * y las tareas vienen de Room, así que no se pierden ni al rotar ni al cerrar la app.
  */
 @Composable
 fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewModel()) {
-
+    // Se enchufa al StateFlow del ViewModel: cada vez que cambian las tareas en el disco,
+    // la pantalla se redibuja. by: permite usar tareas directamente como una lista.
+    val tareas by vm.tareas.collectAsState()
     // Apila los elementos uno debajo de otro, con 16 dp de margen
     Column(modifier = modifier.padding(16.dp)) {
         // Campo de texto con borde (OutlinedTextField; TextField sería con fondo relleno)
@@ -70,15 +74,15 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
             label = { Text("Descarga tu mente") },
             modifier = Modifier.fillMaxWidth()
         )
-        // Botón Guardar: pide al ViewModel que guarde la tarea
+        // Botón Guardar: pide al ViewModel que guarde la tarea en Room
         Button(onClick = { vm.guardar() }) {
             Text("Guardar")
         }
         // Lista perezosa: solo dibuja lo que se ve en pantalla
         LazyColumn {
-            // Por cada tarea, dibuja su texto
-            items(vm.tareas) { tarea ->
-                Text(tarea)
+            // Por cada Tarea (objeto, no String), dibuja su campo texto
+            items(tareas) { tarea ->
+                Text(tarea.texto)
             }
         }
     }

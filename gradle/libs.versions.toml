@@ -8,6 +8,11 @@ lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.2.10"
 composeBom = "2026.02.01"
+#========= Añadidas =========
+# Versión de Room, la base de datos local (el "disco duro" de Ancla)
+room = "2.8.5"
+# Versión de KSP, el generador de código que lee las anotaciones de Room
+ksp = "2.3.16"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -24,10 +29,19 @@ androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "u
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+#========= Añadidas =========
 #Libreria lifecycle necesaria ViewModel
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
+
+# Room en tiempo de ejecución: va dentro de la app y guarda/lee los datos
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+# Compilador de Room: genera el código de la BD al compilar, no viaja en la app
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+#========= Añadidas =========
+# Plugin de KSP (Kotlin Symbol Processing) para generar código a partir de anotaciones
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 

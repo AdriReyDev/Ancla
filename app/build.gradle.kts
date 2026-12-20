@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+//    ========== Añadidas ==========
+// Activa KSP en el módulo app para que Room genere su código
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -52,6 +55,12 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+//    ========== Añadidas ==========
 //Usamos la misma versión que la librería lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+// Room: base de datos local para guardar las tareas
+    implementation(libs.androidx.room.runtime)
+// Generador de código de Room (solo en compilación)
+    ksp(libs.androidx.room.compiler)
 }

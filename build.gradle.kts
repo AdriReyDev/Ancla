@@ -2,4 +2,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
+//    ========== Añadidas ==========
+// KSP disponible para los módulos, pero no se aplica aquí
+    alias(libs.plugins.ksp) apply false
 }
