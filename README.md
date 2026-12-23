@@ -12,9 +12,9 @@ Proyecto Intermodular de FP, desarrollado por Adrián ([@AdriReyDev](https://git
 
 | Funcionalidad | Estado |
 | --- | --- |
-| Captura rápida: apuntar una idea o tarea en segundos | ✅ Hecho (en memoria) |
-| Guardar las tareas en una base de datos local (Room) | ⏳ En curso |
-| Tareas por pasos, mostrando solo el siguiente | 📋 Previsto |
+| Captura rápida: apuntar una idea o tarea en segundos | ✅ Hecho |
+| Guardar las tareas en una base de datos local (Room) | ✅ Hecho |
+| Tareas por pasos, mostrando solo el siguiente | ⏳ En curso |
 | Recordatorios y modo espera, con alarma que se apaga escaneando un QR y aviso a pantalla completa | 📋 Previsto |
 | Sesión de foco que no corta el hiperfoco (Flowmodoro) y meta del día | 📋 Previsto |
 | Aprender a estimar: comparar el tiempo estimado con el real | 📋 Previsto |
