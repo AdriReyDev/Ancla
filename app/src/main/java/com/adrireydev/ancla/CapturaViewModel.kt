@@ -7,63 +7,60 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.adrireydev.ancla.data.AnclaDatabase
+import com.adrireydev.ancla.data.Paso
 import com.adrireydev.ancla.data.Tarea
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel de la pantalla de captura rápida (la "torre" del ordenador).
+ * ViewModel de la pantalla de captura (la "torre"): la pantalla dibuja y él gestiona los datos.
  *
- * Guarda lo que el usuario está escribiendo (en RAM) y lee y guarda las tareas
- * en Room (el disco duro), así sobreviven al girar el móvil y también al cerrar la app.
- * Sigue el patrón MVVM: la pantalla solo dibuja y el ViewModel decide qué datos hay.
- *
- * @param application la app entera, creada por Android al arrancar. Es un Context
- * que no se destruye al girar la pantalla; Room lo necesita para saber dónde crear ancla.db.
+ * @param application Context de toda la app; Room lo necesita para crear ancla.db.
  */
-// AndroidViewModel: un ViewModel que recibe la Application al nacer.
-// viewModel() se la pasa sola desde la pantalla.
-class CapturaViewModel(application: Application): AndroidViewModel(application) {
+class CapturaViewModel(application: Application) : AndroidViewModel(application) {
 
-    // Abre (o crea la primera vez) la base de datos y se queda con su DAO,
-    // el "explorador" para insertar y leer tareas. private: solo lo usa este ViewModel.
+    // DAOs: los "exploradores" de las tablas de tareas y pasos.
     private val dao = AnclaDatabase.obtener(application).tareaDao()
+    private val pasoDao = AnclaDatabase.obtener(application).pasoDao()
 
-    // Texto que hay ahora mismo en la caja. Vive en RAM, no en el disco.
-    // Es estado: al cambiar, la pantalla se redibuja.
+    // Texto de la caja (en RAM). Al cambiar, la pantalla se redibuja.
     var texto by mutableStateOf("")
 
-    // Tareas guardadas en el disco, la más reciente primero.
-    // observarTodas() es un Flow: un monitor en directo de la tabla.
-    // stateIn lo convierte en StateFlow, que siempre tiene un valor actual:
-    //  - viewModelScope: vigila mientras viva el ViewModel.
-    //  - WhileSubscribed(5000): si nadie mira la pantalla 5 s, deja de vigilar (cubre el giro).
-    //  - emptyList(): valor inicial mientras llegan los datos del disco.
+    // Tareas del disco en directo. Deja de vigilar tras 5 s sin pantalla (cubre el giro).
     val tareas: StateFlow<List<Tarea>> =
         dao.observarTodas()
-            .stateIn(viewModelScope,
-                SharingStarted.WhileSubscribed(5000), emptyList())
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000), emptyList()
+            )
 
-    /** Actualiza el texto de la caja cada vez que el usuario escribe. */
-    fun cambiarTexto(nuevo: String){
+    /** Pasos de una tarea, en orden. */
+    fun pasosDe(tareaId: Long): Flow<List<Paso>> =
+        pasoDao.observarDeTarea(tareaId)
+
+    /** Actualiza el texto de la caja. */
+    fun cambiarTexto(nuevo: String) {
         texto = nuevo
     }
 
-    /**
-     * Guarda el texto actual como tarea nueva en la base de datos y vacía la caja.
-     * Si el texto está vacío o solo tiene espacios, no hace nada.
-     * No hace falta añadirla a [tareas] a mano: el Flow avisa solo y la lista se actualiza.
-     */
-    fun guardar(){
-        if (texto.isNotBlank()){
-            // Crea la tarea; id y creadaEn los pone solos (valores por defecto).
+    /** Guarda el texto como tarea nueva y vacía la caja. Ignora el texto en blanco. */
+    fun guardar() {
+        if (texto.isNotBlank()) {
             val nueva = Tarea(texto = texto.trim())
-            // launch: guarda en segundo plano sin congelar la pantalla
-            // (insertar es suspend, solo se puede llamar desde una corrutina).
+            // insertar es suspend: se lanza en una corrutina para no congelar la pantalla.
             viewModelScope.launch { dao.insertar(nueva) }
             texto = ""
+        }
+    }
+
+    /** Añade un paso a una tarea. Máximo 5; ignora el texto en blanco. */
+    fun guardarPaso(tareaId: Long, texto: String, cuantosHay: Int){
+        if (texto.isNotBlank() && cuantosHay < 5){
+            val nuevo = Paso(tareaId = tareaId, texto = texto.trim(), orden = cuantosHay + 1)
+            viewModelScope.launch { pasoDao.insertar(nuevo) }
         }
     }
 }
