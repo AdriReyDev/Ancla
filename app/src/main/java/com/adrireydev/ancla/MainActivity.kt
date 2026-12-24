@@ -32,14 +32,11 @@ import com.adrireydev.ancla.ui.theme.AnclaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // La app usa toda la pantalla, también detrás de las barras del sistema
+        // Dibuja también detrás de las barras del sistema
         enableEdgeToEdge()
-        // Indica qué se dibuja en pantalla
         setContent {
-            // Aplica los colores y la tipografía de Ancla
             AnclaTheme {
-                // Scaffold da la estructura base; innerPadding es el margen
-                // para que el contenido no quede bajo las barras del sistema
+                // innerPadding: margen para no quedar bajo las barras del sistema
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     PantallaCaptura(
                         modifier = Modifier.padding(innerPadding)
@@ -60,27 +57,20 @@ class MainActivity : ComponentActivity() {
  */
 @Composable
 fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewModel()) {
-    // Se enchufa al StateFlow del ViewModel: cada vez que cambian las tareas en el disco,
-    // la pantalla se redibuja. by: permite usar tareas directamente como una lista.
+    // Observa el StateFlow: si cambian las tareas, la pantalla se redibuja.
     val tareas by vm.tareas.collectAsState()
-    // Apila los elementos uno debajo de otro, con 16 dp de margen
     Column(modifier = modifier.padding(16.dp)) {
-        // Campo de texto con borde (OutlinedTextField; TextField sería con fondo relleno)
         OutlinedTextField(
-            // Obligatorio: muestra el texto que guarda el ViewModel
             value = vm.texto,
-            // Obligatorio: al escribir, avisa al ViewModel del nuevo texto
             onValueChange = { vm.cambiarTexto(it) },
             label = { Text("Descarga tu mente") },
             modifier = Modifier.fillMaxWidth()
         )
-        // Botón Guardar: pide al ViewModel que guarde la tarea en Room
         Button(onClick = { vm.guardar() }) {
             Text("Guardar")
         }
-        // Lista perezosa: solo dibuja lo que se ve en pantalla
+        // Lista perezosa: solo dibuja lo que se ve
         LazyColumn {
-            // Por cada Tarea (objeto, no String), dibuja su campo texto
             items(tareas) { tarea ->
                 Text(tarea.texto)
             }
@@ -89,9 +79,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
 
 }
 
-/**
- * Vista previa en Android Studio, para ver la pantalla sin ejecutar la app.
- */
+// Vista previa de Android Studio. Pendiente: ahora falla porque crea el ViewModel.
 @Preview(showBackground = true)
 @Composable
 fun PantallaCapturaPreview() {
