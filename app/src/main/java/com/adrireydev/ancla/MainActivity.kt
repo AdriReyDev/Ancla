@@ -14,10 +14,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,6 +92,32 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                             modifier = Modifier.padding(start = 16.dp)
                         )
                     }
+                    // Con 5 pasos ya no se ofrece añadir más.
+                    if (pasos.size < 5) {
+                        // Estado propio de esta fila: caja abierta y texto escrito.
+                        var abierta by rememberSaveable { mutableStateOf(false) }
+                        var textoPaso by rememberSaveable { mutableStateOf("") }
+
+                        if (abierta) {
+                            OutlinedTextField(
+                                value = textoPaso,
+                                onValueChange = { textoPaso = it },
+                                label = { Text("Siguiente paso") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(onClick = {
+                                vm.guardarPaso(tarea.id, textoPaso, pasos.size)
+                                textoPaso = ""
+                            }) {
+                                Text("Guardar paso")
+                            }
+                        } else {
+                            TextButton(onClick = { abierta = true }) {
+                                Text("Añadir paso")
+                            }
+                        }
+                    }
+
                 }
             }
         }
