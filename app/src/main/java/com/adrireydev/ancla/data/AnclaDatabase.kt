@@ -41,11 +41,15 @@ abstract class AnclaDatabase : RoomDatabase() {
                             "tareaId INTEGER NOT NULL, " +
                             "texto TEXT NOT NULL, " +
                             "orden INTEGER NOT NULL, " +
-                            "hecho INTEGER NOT NULL, " +
+
+                            "hecho INTEGER NOT NULL, " + //Integer 0 o 1 SQLite no tiene tipo booleano
                             "FOREIGN KEY(tareaId) REFERENCES tareas(id) " +
                             "ON UPDATE NO ACTION ON DELETE CASCADE)"
                 )
-                //CREATE INDEX: crea el índice, con el nombre exacto que Room espera.
+                /*CREATE INDEX: crea el índice, con el nombre exacto que Room espera.
+                index_pasos_tareaId Es el nombre que Room da al índice: index_ + tabla + columna. Con
+                otro nombre no lo reconocería*/
+
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_pasos_tareaId ON pasos (tareaId)")
             }
         }
