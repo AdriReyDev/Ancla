@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -71,12 +72,26 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
         }
         // Lista perezosa: solo dibuja lo que se ve
         LazyColumn {
-            items(tareas) { tarea ->
-                Text(tarea.texto)
+            // key: cada fila se identifica por el id de su tarea.
+            items(tareas, key = { it.id }) { tarea ->
+                // remember: evita abrir una consulta nueva en cada redibujado.
+                val flujo = remember(tarea.id) { vm.pasosDe(tarea.id) }
+                // Un Flow no tiene valor de partida: empieza con la lista vacía.
+                val pasos by flujo.collectAsState(initial = emptyList())
+
+                // La tarea y debajo sus pasos, sangrados.
+                Column {
+                    Text(tarea.texto)
+                    pasos.forEach { paso ->
+                        Text(
+                            text = "${paso.orden}. ${paso.texto}",
+                            modifier = Modifier.padding(start = 16.dp)
+                        )
+                    }
+                }
             }
         }
     }
-
 }
 
 // Vista previa de Android Studio. Pendiente: ahora falla porque crea el ViewModel.
