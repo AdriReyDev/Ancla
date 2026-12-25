@@ -4,6 +4,8 @@ plugins {
 //    ========== Añadidas ==========
 // Activa KSP en el módulo app para que Room genere su código
     alias(libs.plugins.ksp)
+// Lee google-services.json y conecta la app con Firebase
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -63,4 +65,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
 // Generador de código de Room (solo en compilación)
     ksp(libs.androidx.room.compiler)
+
+// BoM de Firebase: pone la versión de sus librerías
+    implementation(platform(libs.firebase.bom))
+// Firebase AI Logic: para usar Gemini desde la app
+    implementation(libs.firebase.ai)
 }

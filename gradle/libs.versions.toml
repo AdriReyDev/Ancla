@@ -14,6 +14,11 @@ room = "2.8.5"
 # Versión de KSP, el generador de código que lee las anotaciones de Room
 ksp = "2.3.16"
 
+# Versión del BoM de Firebase: fija versiones compatibles para todas sus librerías
+firebaseBom = "35.3.0"
+# Versión del plugin de Google Services, que lee google-services.json
+googleServices = "4.6.0"
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -38,6 +43,11 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 # Compilador de Room: genera el código de la BD al compilar, no viaja en la app
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
+# BoM de Firebase: decide la versión de cada librería de Firebase
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+# Firebase AI Logic: permite usar Gemini desde la app (la versión la pone el BoM)
+firebase-ai = { group = "com.google.firebase", name = "firebase-ai" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
@@ -45,3 +55,7 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 # Plugin de KSP (Kotlin Symbol Processing) para generar código a partir de anotaciones
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
+
+
+# Plugin de Google Services: conecta la app con el proyecto de Firebase
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

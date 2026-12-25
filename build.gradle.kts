@@ -5,4 +5,6 @@ plugins {
 //    ========== Añadidas ==========
 // KSP disponible para los módulos, pero no se aplica aquí
     alias(libs.plugins.ksp) apply false
+// Google Services disponible para los módulos, pero no se aplica aquí
+    alias(libs.plugins.google.services) apply false
 }

@@ -16,3 +16,6 @@ local.properties
 
 # Apuntes y documentos locales: no se suben al repositorio
 /apuntes/
+
+# Configuración de Firebase (contiene la clave de API): no se sube al repositorio
+/app/google-services.json
