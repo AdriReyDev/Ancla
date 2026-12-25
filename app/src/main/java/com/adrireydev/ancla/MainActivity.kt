@@ -118,6 +118,21 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                                 Text("Añadir paso")
                             }
                         }
+                        // true si las sugerencias son de esta tarea.
+                        val esEsta = vm.tareaSugerida == tarea.id
+
+                        // Se desactiva mientras Gemini responde.
+                        TextButton(
+                            onClick = { vm.sugerirPasos(tarea) }, enabled = !vm.cargando
+                        ) {
+                            Text(if (esEsta && vm.cargando) "Pensando..." else "Sugerir pasos")
+                        }
+
+                        // Aviso de error o pasos propuestos (aún sin guardar).
+                        if (esEsta) {
+                            vm.errorSugerencia?.let { Text(it) }
+                            vm.sugerencias.forEach { Text("• $it") }
+                        }
                     }
 
                 }
