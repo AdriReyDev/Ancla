@@ -129,4 +129,11 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
         }
         descartarSugerencias()
     }
+
+    /** Marca un paso como hecho. La pantalla pasa sola al siguiente, porque observa Room. */
+    fun completarPaso(paso: Paso) {
+        viewModelScope.launch {
+            pasoDao.actualizar(paso.copy(hecho = true))
+        }
+    }
 }

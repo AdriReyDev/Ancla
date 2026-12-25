@@ -85,12 +85,22 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                 // Un Flow no tiene valor de partida: empieza con la lista vacía.
                 val pasos by flujo.collectAsState(initial = emptyList())
 
-                // La tarea y debajo sus pasos, sangrados.
+                // La tarea y debajo solo su siguiente paso, para no agobiar.
                 Column {
                     Text(tarea.texto)
-                    pasos.forEach { paso ->
+                    // Primer paso sin hacer (null = no hay pasos o están todos hechos).
+                    val siguiente = pasos.firstOrNull { !it.hecho }
+                    if (siguiente != null) {
                         Text(
-                            text = "${paso.orden}. ${paso.texto}",
+                            text = "Paso ${siguiente.orden} de ${pasos.size}: ${siguiente.texto}",
+                            modifier = Modifier.padding(start = 16.dp)
+                        )
+                        Button(onClick = { vm.completarPaso(siguiente) }) {
+                            Text("Hecho")
+                        }
+                    } else if (pasos.isNotEmpty()) {
+                        Text(
+                            text = "¡Terminada!",
                             modifier = Modifier.padding(start = 16.dp)
                         )
                     }
