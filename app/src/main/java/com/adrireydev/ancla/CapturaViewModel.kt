@@ -101,4 +101,32 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
+
+    /** Cambia el texto de un paso propuesto mientras se edita en su caja. */
+    fun cambiarSugerencia(indice: Int, nuevo: String) {
+        // Crea una lista nueva: así Compose nota el cambio y redibuja.
+        sugerencias = sugerencias.mapIndexed { i, paso ->
+            if (i == indice) nuevo else paso
+        }
+    }
+
+    /** Borra los pasos propuestos sin guardarlos. */
+    fun descartarSugerencias() {
+        sugerencias = emptyList()
+        tareaSugerida = null
+    }
+
+    /** Guarda en Room los pasos propuestos, a continuación de los que ya hay. Máximo 5 en total. */
+    fun guardarSugerencias(tareaId: Long, cuantosHay: Int) {
+        // Solo los que caben, sin los que se hayan dejado en blanco.
+        val validas = sugerencias.take(5 - cuantosHay).filter { it.isNotBlank() }
+        viewModelScope.launch {
+            validas.forEachIndexed { i, paso ->
+                pasoDao.insertar(
+                    Paso(tareaId = tareaId, texto = paso.trim(), orden = cuantosHay + i + 1)
+                )
+            }
+        }
+        descartarSugerencias()
+    }
 }

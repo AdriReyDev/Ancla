@@ -131,7 +131,23 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                         // Aviso de error o pasos propuestos (aún sin guardar).
                         if (esEsta) {
                             vm.errorSugerencia?.let { Text(it) }
-                            vm.sugerencias.forEach { Text("• $it") }
+                            // Una caja editable por paso, solo los que caben hasta llegar a 5.
+                            vm.sugerencias.take(5 - pasos.size).forEachIndexed { i, paso ->
+                                OutlinedTextField(
+                                    value = paso,
+                                    onValueChange = { vm.cambiarSugerencia(i, it) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            // Los botones solo salen si hay pasos propuestos.
+                            if (vm.sugerencias.isNotEmpty()) {
+                                Button(onClick = { vm.guardarSugerencias(tarea.id, pasos.size) }) {
+                                    Text("Guardar pasos")
+                                }
+                                TextButton(onClick = { vm.descartarSugerencias() }) {
+                                    Text("Descartar")
+                                }
+                            }
                         }
                     }
 
