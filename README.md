@@ -14,7 +14,9 @@ Proyecto Intermodular de FP, desarrollado por Adrián ([@AdriReyDev](https://git
 | --- | --- |
 | Captura rápida: apuntar una idea o tarea en segundos | ✅ Hecho |
 | Guardar las tareas en una base de datos local (Room) | ✅ Hecho |
-| Tareas por pasos, mostrando solo el siguiente | ⏳ En curso |
+| Tareas por pasos (hasta 5), mostrando solo el siguiente | ✅ Hecho |
+| Sugerir los pasos con IA (Gemini), para corregirlos y guardarlos | ✅ Hecho |
+| Versión mínima de una tarea, para los días con poca energía | 📋 Previsto |
 | Recordatorios y modo espera, con alarma que se apaga escaneando un QR y aviso a pantalla completa | 📋 Previsto |
 | Sesión de foco que no corta el hiperfoco (Flowmodoro) y meta del día | 📋 Previsto |
 | Aprender a estimar: comparar el tiempo estimado con el real | 📋 Previsto |
@@ -26,12 +28,16 @@ Proyecto Intermodular de FP, desarrollado por Adrián ([@AdriReyDev](https://git
 - Jetpack Compose + Material 3
 - Arquitectura MVVM (ViewModel)
 - Room (base de datos local)
+- Firebase AI Logic con Gemini (sugerencias de pasos)
+- Firebase App Check (protege el acceso a Gemini)
 - Android Studio
 
 ## Requisitos
 
 - Android 8.0 (API 26) o superior
 - Android Studio reciente para compilar
+- Un proyecto propio de Firebase (sirve el plan gratuito)
+- Conexión a internet solo para sugerir pasos; el resto funciona sin ella
 
 ## Cómo ejecutarla
 
@@ -40,4 +46,11 @@ Proyecto Intermodular de FP, desarrollado por Adrián ([@AdriReyDev](https://git
    git clone https://github.com/AdriReyDev/Ancla.git
    ```
 2. Ábrelo con Android Studio (*File > Open*) y espera a que sincronice Gradle.
-3. Pulsa ▶️ *Run* con un emulador o un móvil conectado.
+3. Crea un proyecto en [Firebase](https://console.firebase.google.com/), añade una app Android con el paquete `com.adrireydev.ancla` y activa **AI Logic** con la Gemini Developer API.
+4. Descarga el archivo `google-services.json` y cópialo en la carpeta `app`. No está en el repositorio porque contiene la configuración privada de cada proyecto, y sin él la app no compila.
+5. Pulsa ▶️ *Run* con un emulador o un móvil conectado.
+6. Para que funcionen las sugerencias, busca en Logcat el *debug token* de App Check y regístralo en Firebase (*App Check > Apps > Administrar tokens de depuración*). Ese token es privado: no lo publiques.
+
+## Privacidad
+
+Las tareas y los pasos se guardan en una base de datos del dispositivo. Al pedir sugerencias, el texto de esa tarea se envía a Gemini (Google), así que conviene no escribir datos personales en ella.

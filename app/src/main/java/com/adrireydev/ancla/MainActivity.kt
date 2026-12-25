@@ -37,6 +37,8 @@ import com.adrireydev.ancla.ui.theme.AnclaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Activa App Check antes de usar Firebase
+        configurarAppCheck()
         // Dibuja también detrás de las barras del sistema
         enableEdgeToEdge()
         setContent {
@@ -83,12 +85,22 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                 // Un Flow no tiene valor de partida: empieza con la lista vacía.
                 val pasos by flujo.collectAsState(initial = emptyList())
 
-                // La tarea y debajo sus pasos, sangrados.
+                // La tarea y debajo solo su siguiente paso, para no agobiar.
                 Column {
                     Text(tarea.texto)
-                    pasos.forEach { paso ->
+                    // Primer paso sin hacer (null = no hay pasos o están todos hechos).
+                    val siguiente = pasos.firstOrNull { !it.hecho }
+                    if (siguiente != null) {
                         Text(
-                            text = "${paso.orden}. ${paso.texto}",
+                            text = "Paso ${siguiente.orden} de ${pasos.size}: ${siguiente.texto}",
+                            modifier = Modifier.padding(start = 16.dp)
+                        )
+                        Button(onClick = { vm.completarPaso(siguiente) }) {
+                            Text("Hecho")
+                        }
+                    } else if (pasos.isNotEmpty()) {
+                        Text(
+                            text = "¡Terminada!",
                             modifier = Modifier.padding(start = 16.dp)
                         )
                     }
@@ -114,6 +126,37 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                         } else {
                             TextButton(onClick = { abierta = true }) {
                                 Text("Añadir paso")
+                            }
+                        }
+                        // true si las sugerencias son de esta tarea.
+                        val esEsta = vm.tareaSugerida == tarea.id
+
+                        // Se desactiva mientras Gemini responde.
+                        TextButton(
+                            onClick = { vm.sugerirPasos(tarea) }, enabled = !vm.cargando
+                        ) {
+                            Text(if (esEsta && vm.cargando) "Pensando..." else "Sugerir pasos")
+                        }
+
+                        // Aviso de error o pasos propuestos (aún sin guardar).
+                        if (esEsta) {
+                            vm.errorSugerencia?.let { Text(it) }
+                            // Una caja editable por paso, solo los que caben hasta llegar a 5.
+                            vm.sugerencias.take(5 - pasos.size).forEachIndexed { i, paso ->
+                                OutlinedTextField(
+                                    value = paso,
+                                    onValueChange = { vm.cambiarSugerencia(i, it) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            // Los botones solo salen si hay pasos propuestos.
+                            if (vm.sugerencias.isNotEmpty()) {
+                                Button(onClick = { vm.guardarSugerencias(tarea.id, pasos.size) }) {
+                                    Text("Guardar pasos")
+                                }
+                                TextButton(onClick = { vm.descartarSugerencias() }) {
+                                    Text("Descartar")
+                                }
                             }
                         }
                     }
