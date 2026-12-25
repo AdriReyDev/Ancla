@@ -48,6 +48,9 @@ firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.r
 # Firebase AI Logic: permite usar Gemini desde la app (la versión la pone el BoM)
 firebase-ai = { group = "com.google.firebase", name = "firebase-ai" }
 
+# App Check en modo depuración: identifica la app mientras se desarrolla
+firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

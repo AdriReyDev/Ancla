@@ -70,4 +70,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
 // Firebase AI Logic: para usar Gemini desde la app
     implementation(libs.firebase.ai)
+
+// App Check en modo depuración (no viaja en la versión final)
+    debugImplementation(libs.firebase.appcheck.debug)
 }

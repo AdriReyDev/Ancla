@@ -37,6 +37,8 @@ import com.adrireydev.ancla.ui.theme.AnclaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Activa App Check antes de usar Firebase
+        configurarAppCheck()
         // Dibuja también detrás de las barras del sistema
         enableEdgeToEdge()
         setContent {
