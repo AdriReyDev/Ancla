@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adrireydev.ancla.ui.theme.AnclaTheme
 
+//============ ACTIVITY ============
 /**
  * Punto de entrada de Ancla.
  *
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
 }
 
 
+//============ PANTALLA PRINCIPAL ============
 /**
  * Pantalla principal: caja para apuntar, botón Guardar y lista de tareas.
  *
@@ -67,6 +69,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
     // Observa el StateFlow: si cambian las tareas, la pantalla se redibuja.
     val tareas by vm.tareas.collectAsState()
     Column(modifier = modifier.padding(16.dp)) {
+        //============ CAPTURA RAPIDA ============
         OutlinedTextField(
             value = vm.texto,
             onValueChange = { vm.cambiarTexto(it) },
@@ -76,6 +79,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
         Button(onClick = { vm.guardar() }) {
             Text("Guardar")
         }
+        //============ LISTA DE TAREAS ============
         // Lista perezosa: solo dibuja lo que se ve
         LazyColumn {
             // key: cada fila se identifica por el id de su tarea.
@@ -88,6 +92,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                 // La tarea y debajo solo su siguiente paso, para no agobiar.
                 Column {
                     Text(tarea.texto)
+                    //============ SIGUIENTE PASO ============
                     // Primer paso sin hacer (null = no hay pasos o están todos hechos).
                     val siguiente = pasos.firstOrNull { !it.hecho }
                     if (siguiente != null) {
@@ -104,6 +109,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                             modifier = Modifier.padding(start = 16.dp)
                         )
                     }
+                    //============ AÑADIR PASOS ============
                     // Con 5 pasos ya no se ofrece añadir más.
                     if (pasos.size < 5) {
                         // Estado propio de esta fila: caja abierta y texto escrito.
@@ -128,6 +134,7 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                                 Text("Añadir paso")
                             }
                         }
+                        //============ SUGERENCIAS CON GEMINI ============
                         // true si las sugerencias son de esta tarea.
                         val esEsta = vm.tareaSugerida == tarea.id
 
@@ -160,13 +167,47 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                             }
                         }
                     }
+                    //============ VERSION MINIMA ============
+                    // Estado de esta fila para escribir la versión mínima.
+                    var editandoMinima by rememberSaveable { mutableStateOf(false) }
+                    var textoMinima by rememberSaveable { mutableStateOf("") }
+
+                    // Solo se muestra si la tarea tiene una.
+                    tarea.versionMinima?.let {
+                        Text(text = "Mínimo: $it", modifier = Modifier.padding(start = 16.dp))
+                    }
+
+                    if (editandoMinima) {
+                        OutlinedTextField(
+                            value = textoMinima,
+                            onValueChange = { textoMinima = it },
+                            label = { Text("Lo mínimo que vale") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Button(onClick = {
+                            vm.guardarVersionMinima(tarea, textoMinima)
+                            editandoMinima = false
+                        }) {
+                            Text("Guardar mínimo")
+                        }
+                    } else {
+                        TextButton(onClick = {
+                            // La caja empieza con lo que ya había guardado.
+                            textoMinima = tarea.versionMinima.orEmpty()
+                            editandoMinima = true
+                        }) {
+                            Text("Versión mínima")
+                        }
+                    }
 
                 }
+
             }
         }
     }
 }
 
+//============ VISTA PREVIA ============
 // Vista previa de Android Studio. Pendiente: ahora falla porque crea el ViewModel.
 @Preview(showBackground = true)
 @Composable

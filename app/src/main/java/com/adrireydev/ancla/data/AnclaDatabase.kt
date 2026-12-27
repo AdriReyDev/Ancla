@@ -14,6 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(entities = [Tarea::class, Paso::class], version = 3, exportSchema = false)
 abstract class AnclaDatabase : RoomDatabase() {
 
+    //============ DAOS ============
     abstract fun tareaDao(): TareaDao
     abstract fun pasoDao(): PasoDao
 
@@ -23,6 +24,7 @@ abstract class AnclaDatabase : RoomDatabase() {
         private var instancia: AnclaDatabase? = null
 
 
+        //============ MIGRACIONES ============
         // Pasa de la versión 1 a la 2: crea la tabla pasos sin perder las tareas.
         private val MIGRACION_1_2 = object : Migration(1, 2) {
             // db (SupportSQLiteDatabase): la base de datos SQLite abierta, que entrega Room.
@@ -49,6 +51,7 @@ abstract class AnclaDatabase : RoomDatabase() {
             }
         }
 
+        //============ CREAR LA BASE DE DATOS ============
         /** Devuelve la base de datos; la crea la primera vez. */
         fun obtener(context: Context): AnclaDatabase =
             instancia ?: synchronized(this) {

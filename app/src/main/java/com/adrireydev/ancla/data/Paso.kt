@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+//============ TABLA PASOS ============
 /** Un paso de una tarea. Si se borra la tarea, se borran sus pasos (CASCADE). */
 @Entity(
     tableName = "pasos",

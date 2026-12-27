@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface PasoDao {
+    //============ LEER ============
     /** Pasos de una tarea, en orden. Al ser Flow, avisa cuando cambian. */
     @Query("SELECT * FROM pasos WHERE tareaId = :tareaId ORDER BY orden")
     fun observarDeTarea(tareaId: Long): Flow<List<Paso>>
 
+    //============ ESCRIBIR ============
     /** Guarda un paso nuevo. */
     @Insert
     suspend fun insertar(paso: Paso)

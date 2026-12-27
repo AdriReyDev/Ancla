@@ -3,6 +3,7 @@ package com.adrireydev.ancla.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+//============ TABLA TAREAS ============
 /**
  * Una tarea capturada: una fila de la tabla "tareas".
  *

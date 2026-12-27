@@ -24,10 +24,12 @@ import kotlinx.coroutines.launch
  */
 class CapturaViewModel(application: Application) : AndroidViewModel(application) {
 
+    //============ BASE DE DATOS ============
     // DAOs: los "exploradores" de las tablas de tareas y pasos.
     private val dao = AnclaDatabase.obtener(application).tareaDao()
     private val pasoDao = AnclaDatabase.obtener(application).pasoDao()
 
+    //============ ESTADO DE LA PANTALLA ============
     // Texto de la caja (en RAM). Al cambiar, la pantalla se redibuja.
     var texto by mutableStateOf("")
 
@@ -40,6 +42,7 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
     // Aviso para la pantalla si algo falla (null = sin error).
     var errorSugerencia by mutableStateOf<String?>(null)
 
+    //============ LECTURA ============
     // Tareas del disco en directo. Deja de vigilar tras 5 s sin pantalla (cubre el giro).
     val tareas: StateFlow<List<Tarea>> =
         dao.observarTodas()
@@ -55,6 +58,7 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
     // Habla con Gemini para proponer los pasos.
     private val generador = GeneradorPasos()
 
+    //============ TAREAS ============
     /** Actualiza el texto de la caja. */
     fun cambiarTexto(nuevo: String) {
         texto = nuevo
@@ -70,6 +74,7 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    //============ PASOS ============
     /** Añade un paso a una tarea. Máximo 5; ignora el texto en blanco. */
     fun guardarPaso(tareaId: Long, texto: String, cuantosHay: Int){
         if (texto.isNotBlank() && cuantosHay < 5){
@@ -78,6 +83,7 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    //============ SUGERENCIAS CON GEMINI ============
     /** Pide a Gemini pasos para una tarea. No los guarda: solo los propone en pantalla. */
     fun sugerirPasos(tarea: Tarea) {
         // Evita pedir dos veces a la vez.
@@ -130,12 +136,14 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
         descartarSugerencias()
     }
 
+    //============ PASO HECHO ============
     /** Marca un paso como hecho. La pantalla pasa sola al siguiente, porque observa Room. */
     fun completarPaso(paso: Paso) {
         viewModelScope.launch {
             pasoDao.actualizar(paso.copy(hecho = true))
         }
     }
+    //============ VERSION MINIMA ============
     /** Guarda la versión mínima de una tarea. Si se deja en blanco, la quita. */
     fun guardarVersionMinima(tarea: Tarea, texto: String) {
         viewModelScope.launch {

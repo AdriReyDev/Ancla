@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 
+//============ PASOS CON GEMINI ============
 /** Pide a Gemini que divida una tarea en pasos pequeños. */
 class GeneradorPasos {
     // Modelo de Gemini, usado a través de Firebase.
