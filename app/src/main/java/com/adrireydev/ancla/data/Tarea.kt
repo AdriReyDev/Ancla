@@ -13,5 +13,6 @@ data class Tarea(
     // Room asigna el id (0 = aún sin id).
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val texto: String,
-    val creadaEn : Long = System.currentTimeMillis()
+    val creadaEn : Long = System.currentTimeMillis(),
+    val versionMinima: String? = null
 )
