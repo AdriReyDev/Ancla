@@ -136,4 +136,11 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
             pasoDao.actualizar(paso.copy(hecho = true))
         }
     }
+    /** Guarda la versión mínima de una tarea. Si se deja en blanco, la quita. */
+    fun guardarVersionMinima(tarea: Tarea, texto: String) {
+        viewModelScope.launch {
+            dao.actualizar(tarea.copy(versionMinima = texto.trim().ifBlank { null }))
+        }
+    }
+
 }

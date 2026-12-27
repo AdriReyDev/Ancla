@@ -3,6 +3,7 @@ package com.adrireydev.ancla.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 /** DAO de las tareas. Room genera el código al compilar. */
@@ -15,4 +16,8 @@ interface TareaDao {
     /** Guarda una tarea nueva. */
     @Insert
     suspend fun insertar(tarea: Tarea)
+    
+    /** Modifica una tarea que ya existe. */
+    @Update
+    suspend fun actualizar(tarea: Tarea)
 }
