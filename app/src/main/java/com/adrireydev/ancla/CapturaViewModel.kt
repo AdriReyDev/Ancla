@@ -64,13 +64,24 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
         texto = nuevo
     }
 
-    /** Guarda el texto como tarea nueva y vacía la caja. Ignora el texto en blanco. */
+    /** Guarda la tarea al momento y después pide a Gemini su versión mínima. */
     fun guardar() {
         if (texto.isNotBlank()) {
             val nueva = Tarea(texto = texto.trim())
-            // insertar es suspend: se lanza en una corrutina para no congelar la pantalla.
-            viewModelScope.launch { dao.insertar(nueva) }
+            // La caja se vacía ya: capturar no espera a internet.
             texto = ""
+            viewModelScope.launch {
+                val id = dao.insertar(nueva)
+                try {
+                    val minima = generador.generarMinima(nueva.texto)
+                    if (minima != null) {
+                        dao.actualizar(nueva.copy(id = id, versionMinima = minima))
+                    }
+                } catch (e: Exception) {
+                    // Sin internet o con error, la tarea queda guardada sin mínimo.
+                    Log.e("Ancla", "Error al pedir la versión mínima", e)
+                }
+            }
         }
     }
 

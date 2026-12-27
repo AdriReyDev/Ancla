@@ -15,9 +15,9 @@ interface TareaDao {
     fun observarTodas(): Flow<List<Tarea>>
 
     //============ ESCRIBIR ============
-    /** Guarda una tarea nueva. */
+    /** Guarda una tarea nueva y devuelve su Id */
     @Insert
-    suspend fun insertar(tarea: Tarea)
+    suspend fun insertar(tarea: Tarea): Long
 
     /** Modifica una tarea que ya existe. */
     @Update

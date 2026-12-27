@@ -30,4 +30,17 @@ class GeneradorPasos {
             .filter { it.isNotBlank() }
             .take(5)
     }
+    /** Devuelve la versión mínima de una tarea, o null si no llega nada. */
+    suspend fun generarMinima(tarea: String): String? {
+        val peticion = """
+        Propón la versión reducida de esta tarea para una persona con TDAH
+        que hoy tiene poca energía.
+        Debe llevar entre 5 y 10 minutos y dejar un resultado que se note.
+        Responde con una sola frase de menos de 15 palabras, sin comillas,
+        sin ánimos ni frases como "ya has terminado".
+        Tarea: $tarea
+    """.trimIndent()
+
+        return modelo.generateContent(peticion).text?.trim()?.ifBlank { null }
+    }
 }
