@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adrireydev.ancla.CapturaViewModel
+import com.adrireydev.ancla.ui.theme.AnclaTheme
 
 //============ PANTALLA PRINCIPAL ============
 /**
@@ -36,15 +37,11 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
     val tareas by vm.tareas.collectAsState()
     Column(modifier = modifier.padding(16.dp)) {
         //============ CAPTURA RAPIDA ============
-        OutlinedTextField(
-            value = vm.texto,
-            onValueChange = { vm.cambiarTexto(it) },
-            label = { Text("Descarga tu mente") },
-            modifier = Modifier.fillMaxWidth()
+        CapturaRapida(
+            texto = vm.texto,
+            alCambiar = { vm.cambiarTexto(it) },
+            alGuardar = { vm.guardar() }
         )
-        Button(onClick = { vm.guardar() }) {
-            Text("Guardar")
-        }
         //============ TAREA DESTACADA ============
         // El ViewModel decide cuál es; la pantalla solo la dibuja.
         val destacada = vm.destacada(tareas)
@@ -79,10 +76,37 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
     }
 }
 
+//============ CAJA PARA APUNTAR ============
+/**
+ * Caja de texto y botón Guardar.
+ *
+ * No conoce el ViewModel: recibe el texto y avisa de lo que pasa.
+ * Por eso también funciona en la vista previa.
+ *
+ * @param alCambiar se llama cada vez que se escribe algo.
+ * @param alGuardar se llama al pulsar Guardar.
+ */
+@Composable
+fun CapturaRapida(texto: String, alCambiar: (String) -> Unit, alGuardar: () -> Unit) {
+    Column {
+        OutlinedTextField(
+            value = texto,
+            onValueChange = alCambiar,
+            label = { Text("Descarga tu mente") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(onClick = alGuardar) {
+            Text("Guardar")
+        }
+    }
+}
+
 //============ VISTA PREVIA ============
-// Vista previa de Android Studio. Pendiente: ahora falla porque crea el ViewModel.
+// Solo para Android Studio: datos de ejemplo y botones que no hacen nada.
 @Preview(showBackground = true)
 @Composable
-fun PantallaCapturaPreview() {
-    PantallaCaptura()
+fun CapturaRapidaPreview() {
+    AnclaTheme {
+        CapturaRapida(texto = "Hacer lentejas", alCambiar = {}, alGuardar = {})
+    }
 }

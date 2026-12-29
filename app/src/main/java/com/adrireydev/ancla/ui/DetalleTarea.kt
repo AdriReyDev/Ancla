@@ -16,9 +16,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.adrireydev.ancla.CapturaViewModel
+import com.adrireydev.ancla.data.Paso
 import com.adrireydev.ancla.data.Tarea
+import com.adrireydev.ancla.ui.theme.AnclaTheme
 
 //============ DETALLE DE UNA TAREA ============
 /**
@@ -38,22 +41,7 @@ fun DetalleTarea(tarea: Tarea, vm: CapturaViewModel, modifier: Modifier = Modifi
     Column(modifier = modifier) {
         Text(text = tarea.texto, style = MaterialTheme.typography.titleLarge)
         //============ SIGUIENTE PASO ============
-        // Primer paso sin hacer (null = no hay pasos o están todos hechos).
-        val siguiente = pasos.firstOrNull { !it.hecho }
-        if (siguiente != null) {
-            Text(
-                text = "Paso ${siguiente.orden} de ${pasos.size}: ${siguiente.texto}",
-                modifier = Modifier.padding(start = 16.dp)
-            )
-            Button(onClick = { vm.completarPaso(siguiente) }) {
-                Text("Hecho")
-            }
-        } else if (pasos.isNotEmpty()) {
-            Text(
-                text = "¡Terminada!",
-                modifier = Modifier.padding(start = 16.dp)
-            )
-        }
+        SiguientePaso(pasos = pasos, alCompletar = { vm.completarPaso(it) })
         //============ AÑADIR PASOS ============
         // Con 5 pasos ya no se ofrece añadir más.
         if (pasos.size < 5) {
@@ -144,5 +132,62 @@ fun DetalleTarea(tarea: Tarea, vm: CapturaViewModel, modifier: Modifier = Modifi
                 Text("Versión mínima")
             }
         }
+    }
+}
+
+//============ PASO ACTUAL ============
+/**
+ * El primer paso sin hacer con su botón Hecho, o "¡Terminada!" si ya no queda ninguno.
+ *
+ * No conoce el ViewModel: recibe los pasos y avisa del que se ha completado.
+ *
+ * @param alCompletar se llama al pulsar Hecho, con el paso que se ha terminado.
+ */
+@Composable
+fun SiguientePaso(pasos: List<Paso>, alCompletar: (Paso) -> Unit) {
+    Column {
+        // Primer paso sin hacer (null = no hay pasos o están todos hechos).
+        val siguiente = pasos.firstOrNull { !it.hecho }
+        if (siguiente != null) {
+            Text(
+                text = "Paso ${siguiente.orden} de ${pasos.size}: ${siguiente.texto}",
+                modifier = Modifier.padding(start = 16.dp)
+            )
+            Button(onClick = { alCompletar(siguiente) }) {
+                Text("Hecho")
+            }
+        } else if (pasos.isNotEmpty()) {
+            Text(
+                text = "¡Terminada!",
+                modifier = Modifier.padding(start = 16.dp)
+            )
+        }
+    }
+}
+
+//============ VISTAS PREVIAS ============
+// Solo para Android Studio: pasos inventados, sin base de datos.
+@Preview(showBackground = true)
+@Composable
+fun SiguientePasoPreview() {
+    AnclaTheme {
+        SiguientePaso(
+            pasos = listOf(
+                Paso(tareaId = 1, texto = "Sacar la olla", orden = 1, hecho = true),
+                Paso(tareaId = 1, texto = "Lavar las lentejas", orden = 2)
+            ),
+            alCompletar = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TareaTerminadaPreview() {
+    AnclaTheme {
+        SiguientePaso(
+            pasos = listOf(Paso(tareaId = 1, texto = "Sacar la olla", orden = 1, hecho = true)),
+            alCompletar = {}
+        )
     }
 }
