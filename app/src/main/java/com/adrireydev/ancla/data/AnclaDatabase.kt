@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Base de datos local de Ancla (el "disco duro"). KSP genera el código al compilar.
  */
 // Si cambia una tabla: subir version y escribir una Migration.
-@Database(entities = [Tarea::class, Paso::class], version = 3, exportSchema = false)
+@Database(entities = [Tarea::class, Paso::class], version = 4, exportSchema = false)
 abstract class AnclaDatabase : RoomDatabase() {
 
     //============ DAOS ============
@@ -50,6 +50,12 @@ abstract class AnclaDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE tareas ADD COLUMN versionMinima TEXT")
             }
         }
+        // Pasa de la versión 3 a la 4: añade la hora del aviso. En SQLite, un Long es INTEGER.
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tareas ADD COLUMN recordatorio INTEGER")
+            }
+        }
 
         //============ CREAR LA BASE DE DATOS ============
         /** Devuelve la base de datos; la crea la primera vez. */
@@ -60,7 +66,7 @@ abstract class AnclaDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnclaDatabase::class.java,
                     "ancla.db"
-                ).addMigrations(MIGRACION_1_2, MIGRACION_2_3).build().also { instancia = it }
+                ).addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build().also { instancia = it }
             }
     }
 }

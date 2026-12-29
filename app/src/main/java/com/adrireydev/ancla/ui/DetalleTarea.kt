@@ -1,5 +1,9 @@
 package com.adrireydev.ancla.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,7 +29,7 @@ import com.adrireydev.ancla.ui.theme.AnclaTheme
 
 //============ DETALLE DE UNA TAREA ============
 /**
- * Una tarea completa: su siguiente paso, los botones para añadir o sugerir pasos
+ * Una tarea completa: su siguiente paso, su aviso, los botones para añadir o sugerir pasos
  * y su versión mínima.
  *
  * Está en su propia función para dibujar solo la tarea destacada.
@@ -42,6 +46,28 @@ fun DetalleTarea(tarea: Tarea, vm: CapturaViewModel, modifier: Modifier = Modifi
         Text(text = tarea.texto, style = MaterialTheme.typography.titleLarge)
         //============ SIGUIENTE PASO ============
         SiguientePaso(pasos = pasos, alCompletar = { vm.completarPaso(it) })
+        //============ RECORDATORIO ============
+        // true si se ha dicho que no a las notificaciones.
+        var sinPermiso by remember { mutableStateOf(false) }
+        // Abre la pregunta de Android y recibe la respuesta.
+        val preguntar = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { concedido -> sinPermiso = !concedido }
+        // Antes de Android 13 no hace falta preguntar. Si ya se aceptó, no vuelve a salir.
+        val pedirPermiso = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                preguntar.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        Recordatorio(
+            cuando = tarea.recordatorio,
+            alRecordarEn = { vm.recordarEn(tarea, it); pedirPermiso() },
+            alRecordarManana = { vm.recordarManana(tarea); pedirPermiso() },
+            alQuitar = { vm.quitarRecordatorio(tarea) }
+        )
+        if (sinPermiso) {
+            Text("Ancla no puede avisarte. Activa sus notificaciones en los Ajustes del móvil.")
+        }
         //============ AÑADIR PASOS ============
         // Con 5 pasos ya no se ofrece añadir más.
         if (pasos.size < 5) {

@@ -3,7 +3,6 @@ package com.adrireydev.ancla.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 /** DAO de las tareas. Room genera el código al compilar. */
@@ -19,7 +18,11 @@ interface TareaDao {
     @Insert
     suspend fun insertar(tarea: Tarea): Long
 
-    /** Modifica una tarea que ya existe. */
-    @Update
-    suspend fun actualizar(tarea: Tarea)
+    /** Cambia solo la versión mínima de una tarea. */
+    @Query("UPDATE tareas SET versionMinima = :minima WHERE id = :id")
+    suspend fun cambiarVersionMinima(id: Long, minima: String?)
+
+    /** Cambia solo la hora del aviso de una tarea. */
+    @Query("UPDATE tareas SET recordatorio = :cuando WHERE id = :id")
+    suspend fun cambiarRecordatorio(id: Long, cuando: Long?)
 }

@@ -7,10 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.adrireydev.ancla.avisos.ProgramadorAvisos
 import com.adrireydev.ancla.data.AnclaDatabase
 import com.adrireydev.ancla.data.GeneradorPasos
 import com.adrireydev.ancla.data.Paso
 import com.adrireydev.ancla.data.Tarea
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +31,9 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
     // DAOs: los "exploradores" de las tablas de tareas y pasos.
     private val dao = AnclaDatabase.obtener(application).tareaDao()
     private val pasoDao = AnclaDatabase.obtener(application).pasoDao()
+
+    // Pone y quita las alarmas de Android.
+    private val avisos = ProgramadorAvisos(application)
 
     //============ ESTADO DE LA PANTALLA ============
     // Texto de la caja (en RAM). Al cambiar, la pantalla se redibuja.
@@ -78,7 +84,7 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
                 try {
                     val minima = generador.generarMinima(nueva.texto)
                     if (minima != null) {
-                        dao.actualizar(nueva.copy(id = id, versionMinima = minima))
+                        dao.cambiarVersionMinima(id, minima)
                     }
                 } catch (e: Exception) {
                     // Sin internet o con error, la tarea queda guardada sin mínimo.
@@ -171,8 +177,34 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
     /** Guarda la versión mínima de una tarea. Si se deja en blanco, la quita. */
     fun guardarVersionMinima(tarea: Tarea, texto: String) {
         viewModelScope.launch {
-            dao.actualizar(tarea.copy(versionMinima = texto.trim().ifBlank { null }))
+            dao.cambiarVersionMinima(tarea.id, texto.trim().ifBlank { null })
         }
     }
 
+    //============ RECORDATORIO ============
+    /** Pone el aviso dentro de unos minutos. */
+    fun recordarEn(tarea: Tarea, minutos: Int) {
+        // Un minuto son 60.000 milisegundos.
+        guardarRecordatorio(tarea, System.currentTimeMillis() + minutos * 60_000L)
+    }
+
+    /** Pone el aviso mañana a las 9:00. */
+    fun recordarManana(tarea: Tarea) {
+        val manana = LocalDate.now().plusDays(1).atTime(9, 0)
+        // Pasa la fecha a milisegundos según la zona horaria del móvil.
+        guardarRecordatorio(tarea, manana.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+    }
+
+    /** Quita el aviso de una tarea. */
+    fun quitarRecordatorio(tarea: Tarea) {
+        guardarRecordatorio(tarea, null)
+    }
+
+    // Guarda la hora en Room y pone la alarma (null = quita las dos cosas).
+    private fun guardarRecordatorio(tarea: Tarea, cuando: Long?) {
+        viewModelScope.launch {
+            dao.cambiarRecordatorio(tarea.id, cuando)
+            if (cuando != null) avisos.programar(tarea, cuando) else avisos.cancelar(tarea)
+        }
+    }
 }

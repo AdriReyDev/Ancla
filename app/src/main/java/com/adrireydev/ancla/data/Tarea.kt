@@ -15,5 +15,7 @@ data class Tarea(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val texto: String,
     val creadaEn : Long = System.currentTimeMillis(),
-    val versionMinima: String? = null
+    val versionMinima: String? = null,
+    // Cuándo avisar, en milisegundos (null = sin aviso).
+    val recordatorio: Long? = null
 )

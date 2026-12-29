@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Mostrar notificaciones (Android 13 o superior lo pregunta) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Avisar a la hora exacta: uno para Android 13 o superior y otro para Android 12 -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -23,6 +31,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Recibe la alarma aunque la app esté cerrada. exported=false: solo la puede llamar Ancla -->
+        <receiver
+            android:name=".avisos.AvisoReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
