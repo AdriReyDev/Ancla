@@ -33,6 +33,9 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
     // Texto de la caja (en RAM). Al cambiar, la pantalla se redibuja.
     var texto by mutableStateOf("")
 
+    // Id de la tarea que se ha tocado en la lista (null = ninguna todavía).
+    var elegidaId by mutableStateOf<Long?>(null)
+
     // Id de la tarea para la que se piden pasos (null = ninguna).
     var tareaSugerida by mutableStateOf<Long?>(null)
     // Pasos propuestos por Gemini, aún sin guardar.
@@ -83,6 +86,16 @@ class CapturaViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+    }
+
+    //============ TAREA DESTACADA ============
+    /** Decide qué tarea va arriba: la tocada o, si no hay ninguna, la más nueva. */
+    fun destacada(tareas: List<Tarea>): Tarea? =
+        tareas.find { it.id == elegidaId } ?: tareas.firstOrNull()
+
+    /** Pone una tarea como destacada. */
+    fun destacar(tarea: Tarea) {
+        elegidaId = tarea.id
     }
 
     //============ PASOS ============
