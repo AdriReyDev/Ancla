@@ -3,7 +3,7 @@ package com.adrireydev.ancla.avisos
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.adrireydev.ancla.data.AnclaDatabase
+import com.adrireydev.ancla.AnclaApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,15 +22,10 @@ class ReinicioReceiver : BroadcastReceiver() {
         // Corrutina: trabaja en segundo plano. Dispatchers.IO son los hilos para leer del disco.
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Abre la base de datos (el "disco duro") y coge el DAO de las tareas.
-                val dao = AnclaDatabase.obtener(context).tareaDao()
-                // Prepara la clase que pone las alarmas.
-                val avisos = ProgramadorAvisos(context)
-                // Pide las tareas con un aviso posterior a ahora y las recorre una a una.
-                dao.conAvisoPendiente(System.currentTimeMillis()).forEach { tarea ->
-                    // Si la tarea tiene hora, la llama "cuando" y pone la alarma a esa hora.
-                    tarea.recordatorio?.let { cuando -> avisos.programar(tarea, cuando) }
-                }
+                // Coge la app, que guarda las piezas ya montadas.
+                val app = context.applicationContext as AnclaApp
+                // Lee los avisos pendientes y vuelve a poner sus alarmas.
+                app.contenedor.recordatorios.recuperar()
             } finally {
                 // Se hace siempre, aunque algo falle: avisa a Android de que ya ha terminado.
                 espera.finish()

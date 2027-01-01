@@ -7,17 +7,26 @@ import android.content.Intent
 import android.os.Build
 import com.adrireydev.ancla.data.Tarea
 
+//============ CONTRATO ============
+/** Algo que sabe poner y quitar alarmas, sin decir cómo lo hace. */
+interface Despertador {
+    /** Programa el aviso de una tarea. Si ya tenía uno, lo sustituye. */
+    fun programar(tarea: Tarea, cuando: Long)
+
+    /** Quita el aviso de una tarea. */
+    fun cancelar(tarea: Tarea)
+}
+
 //============ PROGRAMAR AVISOS ============
 /**
- * Pone y quita las alarmas de Android (el "despertador" del móvil).
+ * Cumple el contrato con las alarmas de Android (el "despertador" del móvil).
  *
  * A la hora elegida, Android llama a [AvisoReceiver] aunque la app esté cerrada.
  */
-class ProgramadorAvisos(private val context: Context) {
+class ProgramadorAvisos(private val context: Context) : Despertador {
     private val alarmas = context.getSystemService(AlarmManager::class.java)
 
-    /** Programa el aviso de una tarea. Si ya tenía uno, lo sustituye. */
-    fun programar(tarea: Tarea, cuando: Long) {
+    override fun programar(tarea: Tarea, cuando: Long) {
         // Desde Android 12, la hora exacta necesita permiso. Sin él, Android puede retrasar el aviso.
         val puedeExacta =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmas.canScheduleExactAlarms()
@@ -29,8 +38,7 @@ class ProgramadorAvisos(private val context: Context) {
         }
     }
 
-    /** Quita el aviso de una tarea. */
-    fun cancelar(tarea: Tarea) {
+    override fun cancelar(tarea: Tarea) {
         alarmas.cancel(encargo(tarea))
     }
 

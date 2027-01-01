@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.adrireydev.ancla.CapturaViewModel
 import com.adrireydev.ancla.ui.theme.AnclaTheme
+import com.adrireydev.ancla.viewmodel.CapturaViewModel
 
 //============ PANTALLA PRINCIPAL ============
 /**
@@ -32,9 +32,14 @@ import com.adrireydev.ancla.ui.theme.AnclaTheme
  * y las tareas vienen de Room, así que no se pierden ni al rotar ni al cerrar la app.
  */
 @Composable
-fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewModel()) {
+fun PantallaCaptura(
+    modifier: Modifier = Modifier,
+    vm: CapturaViewModel = viewModel(factory = CapturaViewModel.Factory)
+) {
     // Observa el StateFlow: si cambian las tareas, la pantalla se redibuja.
-    val tareas by vm.tareas.collectAsState()
+    // El ViewModel ya las da repartidas: la destacada y las demás.
+    val lista by vm.lista.collectAsState()
+    val destacada = lista.destacada
     Column(modifier = modifier.padding(16.dp)) {
         //============ CAPTURA RAPIDA ============
         CapturaRapida(
@@ -43,9 +48,6 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
             alGuardar = { vm.guardar() }
         )
         //============ TAREA DESTACADA ============
-        // El ViewModel decide cuál es; la pantalla solo la dibuja.
-        val destacada = vm.destacada(tareas)
-
         // Al cambiar la destacada, la lista vuelve arriba para que se vea.
         val estadoLista = rememberLazyListState()
         LaunchedEffect(destacada?.id) { estadoLista.scrollToItem(0) }
@@ -57,13 +59,13 @@ fun PantallaCaptura(modifier: Modifier = Modifier, vm: CapturaViewModel = viewMo
                 item(key = "destacada-${destacada.id}") {
                     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         // Llama y pinta
-                        DetalleTarea(destacada, vm, Modifier.padding(16.dp))
+                        DetalleTarea(destacada, Modifier.padding(16.dp))
                     }
                 }
             }
             //============ LISTA DE TITULOS ============
             // Las demás, solo con el título. Al tocar una, pasa a ser la destacada.
-            items(tareas.filter { it.id != destacada?.id }, key = { it.id }) { tarea ->
+            items(lista.otras, key = { it.id }) { tarea ->
                 Text(
                     text = tarea.texto,
                     modifier = Modifier
