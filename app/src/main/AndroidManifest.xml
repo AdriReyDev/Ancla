@@ -9,6 +9,8 @@
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
+    <!-- Enterarse de que el móvil ha arrancado, para volver a poner los avisos -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -35,6 +37,14 @@
         <receiver
             android:name=".avisos.AvisoReceiver"
             android:exported="false" />
+        <!-- Recupera los avisos al encender el móvil. intent-filter: qué mensaje quiere escuchar -->
+        <receiver
+            android:name=".avisos.ReinicioReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

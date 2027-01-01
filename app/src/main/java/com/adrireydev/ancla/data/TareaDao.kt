@@ -13,6 +13,10 @@ interface TareaDao {
     @Query("SELECT * FROM tareas ORDER BY creadaEn DESC")
     fun observarTodas(): Flow<List<Tarea>>
 
+    /** Tareas con un aviso que todavía no ha llegado. */
+    @Query("SELECT * FROM tareas WHERE recordatorio > :ahora")
+    suspend fun conAvisoPendiente(ahora: Long): List<Tarea>
+
     //============ ESCRIBIR ============
     /** Guarda una tarea nueva y devuelve su Id */
     @Insert
